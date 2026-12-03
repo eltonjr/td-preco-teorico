@@ -46,12 +46,22 @@ class MainPage {
 		this.investments = {};
 	}
 
-	appendInvestments(investments) {
+	appendInvestments(dupinvestments) {
+		// dedup same investment in multiple brokers (different href)
+		const investments = Object.values(dupinvestments.reduce((acc, i) => {
+			const tid = titleId(i.title);
+			acc[tid] = acc[tid] || {hrefs: []};
+			acc[tid].titleid = tid;
+			acc[tid].title = i.title;
+			acc[tid].hrefs.push(i.href);
+			return acc;
+		}, {}))
+
 		const html = `
 			<div class="td-investimentos-charts">
 				<ul class="td-graph-list" style="width: 60%; padding: 10px 20px">
 					${investments.map(investment => `
-						<li id="${titleId(investment.title)}" onclick="event.preventDefault();">
+						<li id="${investment.titleid}" onclick="event.preventDefault();">
 							<span class="td-graph-list__item">
 								<span class="td-graph-list__icon" style="background-color:${color(investment.title)};"></span>
 								<span style="font-size: 1.6rem;">${investment.title}</span>
@@ -73,9 +83,11 @@ class MainPage {
 		// this.titleDiv.insertAdjacentHTML('beforeend', html);
 
 		investments.forEach(investment => {
-			const li = this.titleDiv.querySelector(`#${titleId(investment.title)}`);
+			const li = this.titleDiv.querySelector(`#${investment.titleid}`);
 			const span3 = li.querySelector('span span:last-of-type');
-			this.investments[investment.href] = {
+			this.investments[investment.titleid] = {
+				quantity: 0,
+				completed: 0,
 				li: li,
 				valueSpan: span3,
 				valueText: span3.firstChild
@@ -83,25 +95,27 @@ class MainPage {
 		});
 	};
 
-	setTotalInvesmentsQuantity(href, quantity) {
-		this.investments[href].quantity = quantity;
-		this.investments[href].completed = 0;
+	setTotalInvesmentsQuantity(title, quantity) {
+		const tid = titleId(title);
+		this.investments[tid].quantity += quantity;
 	};
 
-	updateProgress(href, progress) {
-		this.investments[href].completed += progress;
+	updateProgress(title, progress) {
+		const tid = titleId(title);
+		this.investments[tid].completed += progress;
 
-		const percentage = (this.investments[href].completed / this.investments[href].quantity) * 100;
-		const progressBar = this.investments[href].li.querySelector('.progress-bar-fill');
+		const percentage = (this.investments[tid].completed / this.investments[tid].quantity) * 100;
+		const progressBar = this.investments[tid].li.querySelector('.progress-bar-fill');
 		progressBar.style.width = `${percentage}%`;
 
-		if (this.investments[href].completed === this.investments[href].quantity) {
-			const progressBar = this.investments[href].li.querySelector('.progress-bar');
+		if (this.investments[tid].completed === this.investments[tid].quantity) {
+			const progressBar = this.investments[tid].li.querySelector('.progress-bar');
 			progressBar.remove();
 		}
 	}
 
-	updateValue(href, values) {
+	updateValue(title, values) {
+		const tid = titleId(title);
 		var sum = sumArray(values);
 		if (isNaN(sum)) {
 			sum = `${labels.partial}: ${sumArrayValids(values)}`;
@@ -110,7 +124,7 @@ class MainPage {
 			}
 		}
 
-		this.investments[href].valueText.textContent = this.formatter.format(sum);
+		this.investments[tid].valueText.textContent = this.formatter.format(sum);
 	}
 
 	updateTotal(values) {

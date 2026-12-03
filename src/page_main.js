@@ -51,13 +51,13 @@ async function loadMain() {
 
 		const titlePages = await Promise.all(titlePagesPromises);
 		titlePages.forEach(titlePage => {
-			dom.setTotalInvesmentsQuantity(titlePage.href, titlePage.investments.length);
+			dom.setTotalInvesmentsQuantity(titlePage.title, titlePage.investments.length);
 		});
 
 		const detailsPromises = titlePages.map(titlePage => {
 			return titlePage.investments.map(inv => {
 				return titlePage.scrapper.scrapDetailsPage(inv, titlePage.href).then(v => {
-					dom.updateProgress(titlePage.href, 1);
+					dom.updateProgress(titlePage.title, 1);
 					return {
 						href: titlePage.href,
 						title: titlePage.title,
@@ -69,7 +69,7 @@ async function loadMain() {
 
 		detailsPromises.forEach(p => {
 			Promise.all(p).then(v => {
-				dom.updateValue(v[0].href, v.map(i => i.value));
+				dom.updateValue(v[0].title, v.map(i => i.value));
 			});
 		});
 
