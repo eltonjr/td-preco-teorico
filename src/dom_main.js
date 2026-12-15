@@ -50,10 +50,10 @@ class MainPage {
 		// dedup same investment in multiple brokers (different href)
 		const investments = Object.values(dupinvestments.reduce((acc, i) => {
 			const tid = titleId(i.title);
-			acc[tid] = acc[tid] || {hrefs: []};
+			acc[tid] = acc[tid] || {quantity: 0};
 			acc[tid].titleid = tid;
 			acc[tid].title = i.title;
-			acc[tid].hrefs.push(i.href);
+			acc[tid].quantity += 1;
 			return acc;
 		}, {}))
 
@@ -88,6 +88,9 @@ class MainPage {
 			this.investments[investment.titleid] = {
 				quantity: 0,
 				completed: 0,
+				dedupQuantity: investment.quantity,
+				dedupCompleted: 0,
+				dedupAmount: 0,
 				li: li,
 				valueSpan: span3,
 				valueText: span3.firstChild
@@ -124,7 +127,11 @@ class MainPage {
 			}
 		}
 
-		this.investments[tid].valueText.textContent = this.formatter.format(sum);
+		this.investments[tid].dedupCompleted += 1;
+		this.investments[tid].dedupAmount += sum;
+		if (this.investments[tid].dedupCompleted === this.investments[tid].dedupQuantity) {
+			this.investments[tid].valueText.textContent = this.formatter.format(this.investments[tid].dedupAmount);
+		}
 	}
 
 	updateTotal(values) {
