@@ -54,7 +54,21 @@ async function loadMain() {
 			dom.setTotalInvesmentsQuantity(titlePage.title, titlePage.investments.length);
 		});
 
+		// if investment has zero available details,
+		// force update value to 0
+		// and remove progress bar
+		titlePages.forEach(titlePage => {
+			dom.updateProgress(titlePage.title, 0);
+		})
+
 		const detailsPromises = titlePages.map(titlePage => {
+			if (!titlePage.investments.length) {
+				return [Promise.resolve({
+					href: titlePage.href,
+					title: titlePage.title,
+					value: 0
+				})];
+			}
 			return titlePage.investments.map(inv => {
 				return titlePage.scrapper.scrapDetailsPage(inv, titlePage.href).then(v => {
 					dom.updateProgress(titlePage.title, 1);

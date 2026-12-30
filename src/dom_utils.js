@@ -10,6 +10,7 @@ const labels = {
 	error: "Erros",
 	partial: "Valor parcial",
 	errorsMessage: "Algumas informações estão indisponíveis no portal do Tesouro Direto",
+	detailsUnavailable: "Indisponível"
 };
 
 // taken from TesouroDireto source code
@@ -79,8 +80,7 @@ const sumArrayValids = arr => {
 	return arr
 		.filter(v => !isNaN(v))
 		.map(s => parseFloat(s, 2))
-		.reduce((a, b) => { return a + b; }, 0)
-		.toFixed(2);
+		.reduce((a, b) => { return a + b; }, 0);
 }
 
 const countInvalids = arr => {

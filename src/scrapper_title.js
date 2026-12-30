@@ -15,12 +15,21 @@ class ScrapperTitlePage {
 	}
 
 	scrapTitleRows() {
+		this.titleName = this.document.getElementsByClassName(`td-meus-investimentos-detalhe__titulo_card`)[0].innerText.trim();
+		this.brokerName = this.document.getElementsByClassName(`td-meus-investimentos-deatlhe-instituicao`)[0].innerText.trim();
+
 		const rows = this.document.getElementsByClassName("saldo-table-data-values");
 		return Array.from(rows).map(row => {
 			const tds = row.getElementsByTagName("td");
 			const iconTd = Array.from(tds)[0];
 			const anchors = iconTd.getElementsByTagName("a");
 			const iconAnchor = Array.from(anchors)[0];
+
+			if (!iconAnchor) {
+				this.logger.log(`${this.titleName} ${this.brokerName} não possui detalhes disponíveis`);
+				return false;
+			}
+
 			const CodigoInstituicaoFinanceira = iconAnchor.getAttribute("data-partyid");
 			const CodigoTitulo = iconAnchor.getAttribute("data-bondid");
 			const QuatidadeTitulo = iconAnchor.getAttribute("data-bondquantity");
@@ -35,16 +44,27 @@ class ScrapperTitlePage {
 				AnoConsulta,
 				TickDataInvestimento
 			};
-		});
+		}).filter(r => r);
 	}
 
 	scrapTitlePage(rowAppender = ScrapperUtils.noop, referer) {
+		this.titleName = this.document.getElementsByClassName(`td-meus-investimentos-detalhe__titulo_card`)[0].innerText;
+		this.brokerName = this.document.getElementsByClassName(`td-meus-investimentos-deatlhe-instituicao`)[0].innerText;
+
 		const rows = this.document.getElementsByClassName("saldo-table-data-values");
 		const rowsPromises = Array.from(rows).map(row => {
 			const tds = row.getElementsByTagName("td");
 			const iconTd = Array.from(tds)[0];
 			const anchors = iconTd.getElementsByTagName("a");
 			const iconAnchor = Array.from(anchors)[0];
+
+			if (!iconAnchor) {
+				this.logger.log(`${this.titleName} ${this.brokerName} não possui detalhes disponíveis`);
+				let res = Promise.resolve(labels.detailsUnavailable);
+				rowAppender(row, res);
+				return res;
+			}
+
 			const CodigoInstituicaoFinanceira = iconAnchor.getAttribute("data-partyid");
 			const CodigoTitulo = iconAnchor.getAttribute("data-bondid");
 			const QuatidadeTitulo = iconAnchor.getAttribute("data-bondquantity");
