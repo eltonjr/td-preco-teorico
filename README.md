@@ -21,15 +21,29 @@ O Portal só possui a informação de preço teórico na página do Detalhes do 
 
 ![inicial](assets/banner-main.png)
 
-**Área de resumo**
-
-![inicial-resumo](assets/banner-summary.png)
-
 ### Página de um Título
 
 ![titulos](assets/banner-title.png)
 
+![detalhes](assets/banner-details.png)
+
+### RendA+ e Educa+
+
+No momento o Tesouro Direto não exibe o preço teórico desses títulos. Assim que for liberado disponibilizaremos aqui também.
+
+![renda-mais](assets/banner-renda-mais.png)
+
 ## Contribuindo com o projeto
+
+### Apoie
+
+Se este projeto te ajudou, considere fazer uma contribuição:
+
+![cafe-icon](assets/cafe-icon.png) [Me pague um cafezinho](https://mepagaumcafezinho.com.br/cafe/elton-hoffmann)
+
+* Pix: eltonhnjr@gmail.com
+
+### Com código
 
 Existe um Makefile pra facilitar as tarefas de desenvolvimento.
 
