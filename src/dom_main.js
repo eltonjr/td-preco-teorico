@@ -91,6 +91,7 @@ class MainPage {
 				dedupQuantity: investment.quantity,
 				dedupCompleted: 0,
 				dedupAmount: 0,
+				dedupPartial: false,
 				li: li,
 				valueSpan: span3,
 				valueText: span3.firstChild
@@ -121,16 +122,18 @@ class MainPage {
 		const tid = titleId(title);
 		var sum = sumArray(values);
 		if (isNaN(sum)) {
-			sum = `${labels.partial}: ${sumArrayValids(values)}`;
-			if (this.debug) {
-				sum += ` (${labels.error}: ${countInvalids(values)})`
-			}
+			this.investments[tid].dedupPartial = true;
+			sum = sumArrayValids(values);
 		}
 
 		this.investments[tid].dedupCompleted += 1;
 		this.investments[tid].dedupAmount += sum;
 		if (this.investments[tid].dedupCompleted === this.investments[tid].dedupQuantity) {
-			this.investments[tid].valueText.textContent = this.formatter.format(this.investments[tid].dedupAmount);
+			let formatted = this.formatter.format(this.investments[tid].dedupAmount);
+			if (this.investments[tid].dedupPartial) {
+				formatted = `${labels.partial}: ${formatted}`;
+			}
+			this.investments[tid].valueText.textContent = formatted;
 		}
 	}
 
